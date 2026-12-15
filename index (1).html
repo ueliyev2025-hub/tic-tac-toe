@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <section id="menu">
+            <div class="logo menu-logo" aria-label="Tic Tac Toe">
+                <span class="mark x"></span>
+                <span class="mark o"></span>
+            </div>
+            <div class="pick-card">
+                <h1>Pick player 1's mark</h1>
+                <div class="mark-picker">
+                    <button id="pickX" class="selected" aria-label="Choose X" aria-pressed="true"><span class="mark x"></span></button>
+                    <button id="pickO" aria-label="Choose O" aria-pressed="false"><span class="mark o"></span></button>
+                </div>
+                <p>Remember: X goes first</p>
+            </div>
+            <button id="cpuGame" class="new-game yellow">New game (vs CPU)</button>
+            <button id="playerGame" class="new-game blue">New game (vs player)</button>
+        </section>
+
+        <section id="game" hidden>
+            <header class="game-header">
+                <div class="logo" aria-label="Tic Tac Toe">
+                    <span class="mark x"></span>
+                    <span class="mark o"></span>
+                </div>
+                <div class="turn"><span id="turnMark" class="mark x"></span><span>Turn</span></div>
+                <button id="restart" class="restart silver" aria-label="Restart game">↻</button>
+            </header>
+
+            <div class="board" id="board" aria-label="Game board">
+                <button class="cell" aria-label="Cell 1, empty"></button>
+                <button class="cell" aria-label="Cell 2, empty"></button>
+                <button class="cell" aria-label="Cell 3, empty"></button>
+                <button class="cell" aria-label="Cell 4, empty"></button>
+                <button class="cell" aria-label="Cell 5, empty"></button>
+                <button class="cell" aria-label="Cell 6, empty"></button>
+                <button class="cell" aria-label="Cell 7, empty"></button>
+                <button class="cell" aria-label="Cell 8, empty"></button>
+                <button class="cell" aria-label="Cell 9, empty"></button>
+            </div>
+
+            <div class="scores" aria-live="polite">
+                <div class="score blue">
+                    <span id="xLabel">X (You)</span>
+                    <strong id="xScore">0</strong>
+                </div>
+                <div class="score silver">
+                    <span>Ties</span>
+                    <strong id="tieScore">0</strong>
+                </div>
+                <div class="score yellow">
+                    <span id="oLabel">O (CPU)</span>
+                    <strong id="oScore">0</strong>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="popup" class="overlay" hidden>
+        <section class="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+            <p id="popupMessage"></p>
+            <h2 id="popupTitle">
+                <span id="winnerMark" class="mark" hidden></span>
+                <span id="resultText">Takes the round</span>
+            </h2>
+            <div class="popup-buttons">
+                <button id="quit" class="silver">Quit</button>
+                <button id="next" class="yellow">Next round</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

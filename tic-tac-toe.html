@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --background: #1a2a33;
+    --panel: #1f3641;
+    --shadow: #10212a;
+    --blue: #31c3bd;
+    --yellow: #f2b137;
+    --silver: #a8bfc9;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 24px;
+    display: grid;
+    place-items: center;
+    background: var(--background);
+    color: var(--silver);
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.container {
+    width: 100%;
+    max-width: 460px;
+}
+
+button {
+    border: 0;
+    border-radius: 15px;
+    font: inherit;
+    color: var(--background);
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+.logo {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.mark {
+    display: inline-block;
+    position: relative;
+    width: 32px;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+}
+
+.mark.x {
+    color: var(--blue);
+}
+
+.mark.x::before, .mark.x::after {
+    content: "";
+    position: absolute;
+    width: 23%;
+    height: 112%;
+    left: 38.5%;
+    top: -6%;
+    border-radius: 2px;
+    background: currentColor;
+    transform: rotate(45deg);
+}
+
+.mark.x::after {
+    transform: rotate(-45deg);
+}
+
+.mark.o {
+    color: var(--yellow);
+    border: 0.23em solid currentColor;
+    border-width: 0;
+    border-radius: 50%;
+}
+
+.mark.o::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, transparent 49%, currentColor 51%);
+}
+
+.menu-logo {
+    justify-content: center;
+    margin-bottom: 40px;
+}
+
+.pick-card {
+    background: var(--panel);
+    padding: 24px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px var(--shadow);
+    margin-bottom: 40px;
+}
+
+.pick-card h1 {
+    font-size: 16px;
+    margin: 0 0 24px;
+}
+
+.pick-card p {
+    font-size: 14px;
+    font-weight: 400;
+    margin: 20px 0 6px;
+    opacity: .7;
+}
+
+.mark-picker {
+    background: var(--background);
+    padding: 9px;
+    border-radius: 10px;
+    display: flex;
+    gap: 8px;
+}
+
+.mark-picker button {
+    flex: 1;
+    background: transparent;
+    border-radius: 10px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+}
+
+.mark-picker .mark {
+    color: var(--silver);
+}
+
+.mark-picker button.selected {
+    background: var(--silver);
+}
+
+.mark-picker button.selected .mark {
+    color: var(--background);
+}
+
+.mark-picker button:not(.selected):hover {
+    background: #283e48;
+}
+
+.blue {
+    background: var(--blue);
+}
+
+.yellow {
+    background: var(--yellow);
+}
+
+.silver {
+    background: var(--silver);
+}
+
+button.blue {
+    box-shadow: 0 6px #118c87;
+}
+
+button.yellow {
+    box-shadow: 0 6px #cc8b13;
+}
+
+button.silver {
+    box-shadow: 0 4px #6b8997;
+}
+
+button.blue:hover {
+    background: #65e9e4;
+}
+
+button.yellow:hover {
+    background: #ffc860;
+}
+
+button.silver:hover {
+    background: #dbe8ee;
+}
+
+.new-game {
+    width: 100%;
+    padding: 18px 8px;
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.game-header, .board, .scores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.game-header {
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.turn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 52px;
+    background: var(--panel);
+    border-radius: 10px;
+    box-shadow: 0 4px var(--shadow);
+    font-size: 16px;
+}
+
+.turn .mark {
+    width: 20px;
+    color: var(--silver);
+}
+
+.restart {
+    justify-self: end;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    font-size: 34px;
+    line-height: 1;
+}
+
+.cell {
+    aspect-ratio: 1;
+    background: var(--panel);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px var(--shadow);
+    color: var(--silver);
+}
+
+.cell .mark {
+    width: 46%;
+}
+
+.cell:not(:disabled):hover {
+    background: #284550;
+}
+
+.cell:not(:disabled):hover::before {
+    content: attr(data-preview);
+    font-size: clamp(32px, 8vw, 64px);
+    color: var(--silver);
+    opacity: .3;
+}
+
+.cell.win-x {
+    background: var(--blue);
+}
+
+.cell.win-o {
+    background: var(--yellow);
+}
+
+.cell.win-x .mark, .cell.win-o .mark {
+    color: var(--background);
+}
+
+.scores {
+    margin-top: 28px;
+}
+
+.score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--background);
+    min-height: 72px;
+    border-radius: 15px;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.score strong {
+    font-size: 24px;
+    margin-top: 3px;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    display: grid;
+    place-items: center;
+}
+
+.popup {
+    width: 100%;
+    background: var(--panel);
+    padding: 42px 16px 48px;
+    text-align: center;
+}
+
+.popup p {
+    margin: 0 0 20px;
+    font-size: 16px;
+}
+
+.popup p:empty {
+    display: none;
+}
+
+.popup h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    font-size: 40px;
+    margin: 0 0 30px;
+}
+
+.popup h2 .mark {
+    width: 64px;
+}
+
+.popup h2.x {
+    color: var(--blue);
+}
+
+.popup h2.o {
+    color: var(--yellow);
+}
+
+.popup-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+}
+
+.popup-buttons button {
+    padding: 15px 16px;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+@media (max-width: 500px) {
+    body {
+        padding: 24px;
+    }
+
+    .game-header, .board, .scores {
+        gap: 16px;
+    }
+
+    .turn, .restart {
+        height: 40px;
+        font-size: 14px;
+    }
+
+    .restart {
+        width: 40px;
+        font-size: 27px;
+    }
+
+    .turn .mark {
+        width: 16px;
+    }
+
+    .cell, .score {
+        border-radius: 10px;
+    }
+
+    .score {
+        min-height: 64px;
+        font-size: 12px;
+    }
+
+    .score strong {
+        font-size: 20px;
+    }
+
+    .popup h2 {
+        font-size: 24px;
+        gap: 12px;
+    }
+
+    .popup h2 .mark {
+        width: 34px;
+    }
+
+    .new-game {
+        font-size: 16px;
+    }
+}
+
+</style>
+</head>
+<body>
+    <main class="container">
+        <section id="menu">
+            <div class="logo menu-logo" aria-label="Tic Tac Toe">
+                <span class="mark x"></span>
+                <span class="mark o"></span>
+            </div>
+            <div class="pick-card">
+                <h1>Pick player 1's mark</h1>
+                <div class="mark-picker">
+                    <button id="pickX" class="selected" aria-label="Choose X" aria-pressed="true"><span class="mark x"></span></button>
+                    <button id="pickO" aria-label="Choose O" aria-pressed="false"><span class="mark o"></span></button>
+                </div>
+                <p>Remember: X goes first</p>
+            </div>
+            <button id="cpuGame" class="new-game yellow">New game (vs CPU)</button>
+            <button id="playerGame" class="new-game blue">New game (vs player)</button>
+        </section>
+
+        <section id="game" hidden>
+            <header class="game-header">
+                <div class="logo" aria-label="Tic Tac Toe">
+                    <span class="mark x"></span>
+                    <span class="mark o"></span>
+                </div>
+                <div class="turn"><span id="turnMark" class="mark x"></span><span>Turn</span></div>
+                <button id="restart" class="restart silver" aria-label="Restart game">↻</button>
+            </header>
+
+            <div class="board" id="board" aria-label="Game board">
+                <button class="cell" aria-label="Cell 1, empty"></button>
+                <button class="cell" aria-label="Cell 2, empty"></button>
+                <button class="cell" aria-label="Cell 3, empty"></button>
+                <button class="cell" aria-label="Cell 4, empty"></button>
+                <button class="cell" aria-label="Cell 5, empty"></button>
+                <button class="cell" aria-label="Cell 6, empty"></button>
+                <button class="cell" aria-label="Cell 7, empty"></button>
+                <button class="cell" aria-label="Cell 8, empty"></button>
+                <button class="cell" aria-label="Cell 9, empty"></button>
+            </div>
+
+            <div class="scores" aria-live="polite">
+                <div class="score blue">
+                    <span id="xLabel">X (You)</span>
+                    <strong id="xScore">0</strong>
+                </div>
+                <div class="score silver">
+                    <span>Ties</span>
+                    <strong id="tieScore">0</strong>
+                </div>
+                <div class="score yellow">
+                    <span id="oLabel">O (CPU)</span>
+                    <strong id="oScore">0</strong>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="popup" class="overlay" hidden>
+        <section class="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+            <p id="popupMessage"></p>
+            <h2 id="popupTitle">
+                <span id="winnerMark" class="mark" hidden></span>
+                <span id="resultText">Takes the round</span>
+            </h2>
+            <div class="popup-buttons">
+                <button id="quit" class="silver">Quit</button>
+                <button id="next" class="yellow">Next round</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+const menu = document.getElementById("menu");
+const game = document.getElementById("game");
+const cells = document.querySelectorAll(".cell");
+const popup = document.getElementById("popup");
+const turnMark = document.getElementById("turnMark");
+const popupMessage = document.getElementById("popupMessage");
+const popupTitle = document.getElementById("popupTitle");
+const resultText = document.getElementById("resultText");
+const winnerMark = document.getElementById("winnerMark");
+const quit = document.getElementById("quit");
+const next = document.getElementById("next");
+const pickX = document.getElementById("pickX");
+const pickO = document.getElementById("pickO");
+
+let board = ["", "", "", "", "", "", "", "", ""];
+let playerMark = "X";
+let currentPlayer = "X";
+let mode = "cpu";
+let gameOver = false;
+let restartOpen = false;
+let cpuTimer;
+let xScore = 0;
+let oScore = 0;
+let ties = 0;
+
+// All possible winning lines on the board.
+const winningLines = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+];
+
+pickX.addEventListener("click", function() {
+    chooseMark("X");
+});
+
+pickO.addEventListener("click", function() {
+    chooseMark("O");
+});
+
+function chooseMark(mark) {
+    playerMark = mark;
+    pickX.classList.toggle("selected", mark === "X");
+    pickO.classList.toggle("selected", mark === "O");
+    pickX.setAttribute("aria-pressed", mark === "X");
+    pickO.setAttribute("aria-pressed", mark === "O");
+}
+
+document.getElementById("cpuGame").addEventListener("click", function() {
+    startGame("cpu");
+});
+
+document.getElementById("playerGame").addEventListener("click", function() {
+    startGame("player");
+});
+
+function startGame(selectedMode) {
+    mode = selectedMode;
+    xScore = 0;
+    oScore = 0;
+    ties = 0;
+
+    if (mode === "cpu") {
+        document.getElementById("xLabel").textContent = playerMark === "X" ? "X (You)" : "X (CPU)";
+        document.getElementById("oLabel").textContent = playerMark === "O" ? "O (You)" : "O (CPU)";
+    } else {
+        document.getElementById("xLabel").textContent = playerMark === "X" ? "X (P1)" : "X (P2)";
+        document.getElementById("oLabel").textContent = playerMark === "O" ? "O (P1)" : "O (P2)";
+    }
+
+    menu.hidden = true;
+    game.hidden = false;
+    updateScores();
+    resetBoard();
+}
+
+function resetBoard() {
+    clearTimeout(cpuTimer);
+    board = ["", "", "", "", "", "", "", "", ""];
+    currentPlayer = "X";
+    gameOver = false;
+    restartOpen = false;
+    popup.hidden = true;
+
+    for (let i = 0; i < cells.length; i++) {
+        cells[i].textContent = "";
+        cells[i].className = "cell";
+        cells[i].setAttribute("aria-label", "Cell " + (i + 1) + ", empty");
+    }
+
+    updateTurn();
+}
+
+// A player can only click an empty square on their turn.
+for (let i = 0; i < cells.length; i++) {
+    cells[i].addEventListener("click", function() {
+        if (gameOver || restartOpen || board[i] !== "") {
+            return;
+        }
+
+        if (mode === "cpu" && currentPlayer !== playerMark) {
+            return;
+        }
+
+        makeMove(i);
+    });
+}
+
+function makeMove(index) {
+    if (board[index] !== "" || gameOver) {
+        return;
+    }
+
+    board[index] = currentPlayer;
+    const mark = document.createElement("span");
+    mark.className = "mark " + currentPlayer.toLowerCase();
+    cells[index].appendChild(mark);
+    cells[index].setAttribute("aria-label", "Cell " + (index + 1) + ", " + currentPlayer);
+
+    const line = checkWinner();
+
+    if (line !== null) {
+        finishRound(currentPlayer, line);
+        return;
+    }
+
+    if (!board.includes("")) {
+        finishRound("tie", null);
+        return;
+    }
+
+    if (currentPlayer === "X") {
+        currentPlayer = "O";
+    } else {
+        currentPlayer = "X";
+    }
+
+    updateTurn();
+}
+
+function checkWinner() {
+    for (let i = 0; i < winningLines.length; i++) {
+        const a = winningLines[i][0];
+        const b = winningLines[i][1];
+        const c = winningLines[i][2];
+
+        if (board[a] !== "" && board[a] === board[b] && board[b] === board[c]) {
+            return winningLines[i];
+        }
+    }
+
+    return null;
+}
+
+function updateTurn() {
+    turnMark.className = "mark " + currentPlayer.toLowerCase();
+    const cpuTurn = mode === "cpu" && currentPlayer !== playerMark;
+
+    for (let i = 0; i < cells.length; i++) {
+        cells[i].disabled = board[i] !== "" || gameOver || restartOpen || cpuTurn;
+        cells[i].dataset.preview = currentPlayer;
+    }
+
+    clearTimeout(cpuTimer);
+    if (cpuTurn && !gameOver && !restartOpen) {
+        cpuTimer = setTimeout(cpuMove, 500);
+    }
+}
+
+// The computer picks a random square from the empty squares.
+function cpuMove() {
+    if (gameOver || restartOpen || mode !== "cpu" || currentPlayer === playerMark) {
+        return;
+    }
+
+    const empty = [];
+
+    for (let i = 0; i < board.length; i++) {
+        if (board[i] === "") {
+            empty.push(i);
+        }
+    }
+
+    if (empty.length > 0) {
+        const randomIndex = Math.floor(Math.random() * empty.length);
+        makeMove(empty[randomIndex]);
+    }
+}
+
+function finishRound(winner, line) {
+    gameOver = true;
+    clearTimeout(cpuTimer);
+    updateTurn();
+    popupTitle.className = "";
+    winnerMark.hidden = true;
+
+    if (winner === "tie") {
+        ties++;
+        popupMessage.textContent = "";
+        resultText.textContent = "Round tied";
+    } else {
+        if (winner === "X") {
+            xScore++;
+        } else {
+            oScore++;
+        }
+
+        for (let i = 0; i < line.length; i++) {
+            cells[line[i]].classList.add("win-" + winner.toLowerCase());
+        }
+
+        if (mode === "cpu") {
+            popupMessage.textContent = winner === playerMark ? "You won!" : "Oh no, you lost…";
+        } else {
+            popupMessage.textContent = winner === playerMark ? "Player 1 wins!" : "Player 2 wins!";
+        }
+
+        winnerMark.hidden = false;
+        winnerMark.className = "mark " + winner.toLowerCase();
+        popupTitle.className = winner.toLowerCase();
+        resultText.textContent = "Takes the round";
+    }
+
+    updateScores();
+    quit.textContent = "Quit";
+    next.textContent = "Next round";
+    popup.hidden = false;
+    next.focus();
+}
+
+function updateScores() {
+    document.getElementById("xScore").textContent = xScore;
+    document.getElementById("oScore").textContent = oScore;
+    document.getElementById("tieScore").textContent = ties;
+}
+
+document.getElementById("restart").addEventListener("click", function() {
+    if (gameOver) {
+        return;
+    }
+
+    restartOpen = true;
+    updateTurn();
+    popupMessage.textContent = "";
+    popupTitle.className = "";
+    winnerMark.hidden = true;
+    resultText.textContent = "Restart game?";
+    quit.textContent = "No, cancel";
+    next.textContent = "Yes, restart";
+    popup.hidden = false;
+    next.focus();
+});
+
+quit.addEventListener("click", function() {
+    if (restartOpen) {
+        restartOpen = false;
+        popup.hidden = true;
+        updateTurn();
+        document.getElementById("restart").focus();
+    } else {
+        clearTimeout(cpuTimer);
+        popup.hidden = true;
+        game.hidden = true;
+        menu.hidden = false;
+        pickX.focus();
+    }
+});
+
+next.addEventListener("click", function() {
+    if (restartOpen) {
+        xScore = 0;
+        oScore = 0;
+        ties = 0;
+        updateScores();
+    }
+
+    resetBoard();
+    document.getElementById("restart").focus();
+});
+
+</script>
+</body>
+</html>

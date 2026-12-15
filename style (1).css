@@ -1,0 +1,406 @@
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --background: #1a2a33;
+    --panel: #1f3641;
+    --shadow: #10212a;
+    --blue: #31c3bd;
+    --yellow: #f2b137;
+    --silver: #a8bfc9;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 24px;
+    display: grid;
+    place-items: center;
+    background: var(--background);
+    color: var(--silver);
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.container {
+    width: 100%;
+    max-width: 460px;
+}
+
+button {
+    border: 0;
+    border-radius: 15px;
+    font: inherit;
+    color: var(--background);
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+.logo {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.mark {
+    display: inline-block;
+    position: relative;
+    width: 32px;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+}
+
+.mark.x {
+    color: var(--blue);
+}
+
+.mark.x::before, .mark.x::after {
+    content: "";
+    position: absolute;
+    width: 23%;
+    height: 112%;
+    left: 38.5%;
+    top: -6%;
+    border-radius: 2px;
+    background: currentColor;
+    transform: rotate(45deg);
+}
+
+.mark.x::after {
+    transform: rotate(-45deg);
+}
+
+.mark.o {
+    color: var(--yellow);
+    border: 0.23em solid currentColor;
+    border-width: 0;
+    border-radius: 50%;
+}
+
+.mark.o::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, transparent 49%, currentColor 51%);
+}
+
+.menu-logo {
+    justify-content: center;
+    margin-bottom: 40px;
+}
+
+.pick-card {
+    background: var(--panel);
+    padding: 24px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px var(--shadow);
+    margin-bottom: 40px;
+}
+
+.pick-card h1 {
+    font-size: 16px;
+    margin: 0 0 24px;
+}
+
+.pick-card p {
+    font-size: 14px;
+    font-weight: 400;
+    margin: 20px 0 6px;
+    opacity: .7;
+}
+
+.mark-picker {
+    background: var(--background);
+    padding: 9px;
+    border-radius: 10px;
+    display: flex;
+    gap: 8px;
+}
+
+.mark-picker button {
+    flex: 1;
+    background: transparent;
+    border-radius: 10px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+}
+
+.mark-picker .mark {
+    color: var(--silver);
+}
+
+.mark-picker button.selected {
+    background: var(--silver);
+}
+
+.mark-picker button.selected .mark {
+    color: var(--background);
+}
+
+.mark-picker button:not(.selected):hover {
+    background: #283e48;
+}
+
+.blue {
+    background: var(--blue);
+}
+
+.yellow {
+    background: var(--yellow);
+}
+
+.silver {
+    background: var(--silver);
+}
+
+button.blue {
+    box-shadow: 0 6px #118c87;
+}
+
+button.yellow {
+    box-shadow: 0 6px #cc8b13;
+}
+
+button.silver {
+    box-shadow: 0 4px #6b8997;
+}
+
+button.blue:hover {
+    background: #65e9e4;
+}
+
+button.yellow:hover {
+    background: #ffc860;
+}
+
+button.silver:hover {
+    background: #dbe8ee;
+}
+
+.new-game {
+    width: 100%;
+    padding: 18px 8px;
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.game-header, .board, .scores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.game-header {
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.turn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 52px;
+    background: var(--panel);
+    border-radius: 10px;
+    box-shadow: 0 4px var(--shadow);
+    font-size: 16px;
+}
+
+.turn .mark {
+    width: 20px;
+    color: var(--silver);
+}
+
+.restart {
+    justify-self: end;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    font-size: 34px;
+    line-height: 1;
+}
+
+.cell {
+    aspect-ratio: 1;
+    background: var(--panel);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px var(--shadow);
+    color: var(--silver);
+}
+
+.cell .mark {
+    width: 46%;
+}
+
+.cell:not(:disabled):hover {
+    background: #284550;
+}
+
+.cell:not(:disabled):hover::before {
+    content: attr(data-preview);
+    font-size: clamp(32px, 8vw, 64px);
+    color: var(--silver);
+    opacity: .3;
+}
+
+.cell.win-x {
+    background: var(--blue);
+}
+
+.cell.win-o {
+    background: var(--yellow);
+}
+
+.cell.win-x .mark, .cell.win-o .mark {
+    color: var(--background);
+}
+
+.scores {
+    margin-top: 28px;
+}
+
+.score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--background);
+    min-height: 72px;
+    border-radius: 15px;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.score strong {
+    font-size: 24px;
+    margin-top: 3px;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    display: grid;
+    place-items: center;
+}
+
+.popup {
+    width: 100%;
+    background: var(--panel);
+    padding: 42px 16px 48px;
+    text-align: center;
+}
+
+.popup p {
+    margin: 0 0 20px;
+    font-size: 16px;
+}
+
+.popup p:empty {
+    display: none;
+}
+
+.popup h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    font-size: 40px;
+    margin: 0 0 30px;
+}
+
+.popup h2 .mark {
+    width: 64px;
+}
+
+.popup h2.x {
+    color: var(--blue);
+}
+
+.popup h2.o {
+    color: var(--yellow);
+}
+
+.popup-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+}
+
+.popup-buttons button {
+    padding: 15px 16px;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+@media (max-width: 500px) {
+    body {
+        padding: 24px;
+    }
+
+    .game-header, .board, .scores {
+        gap: 16px;
+    }
+
+    .turn, .restart {
+        height: 40px;
+        font-size: 14px;
+    }
+
+    .restart {
+        width: 40px;
+        font-size: 27px;
+    }
+
+    .turn .mark {
+        width: 16px;
+    }
+
+    .cell, .score {
+        border-radius: 10px;
+    }
+
+    .score {
+        min-height: 64px;
+        font-size: 12px;
+    }
+
+    .score strong {
+        font-size: 20px;
+    }
+
+    .popup h2 {
+        font-size: 24px;
+        gap: 12px;
+    }
+
+    .popup h2 .mark {
+        width: 34px;
+    }
+
+    .new-game {
+        font-size: 16px;
+    }
+}
